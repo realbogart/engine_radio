@@ -154,6 +154,27 @@ def get_showlist():
     return schedule_response.json()['shows']
 
 
+def get_playlist():
+    playlist_response = requests.get(f"http://sweeptheleg.club/getPlaylist")
+    return playlist_response.json()
+
+
+def is_zip_playlist(show):
+    link = show.get('playlistLink', '').strip().lower()
+    return link.endswith('.zip')
+
+
+def make_tracklist_string(playlist):
+    lines = ['Tracklist for {}:'.format(playlist.get('name', 'this set'))]
+
+    for track in playlist.get('tracks', []):
+        artist = track.get('artist', '')
+        prefix = '{} - '.format(artist) if artist else ''
+        lines.append('{}. {}{}'.format(track['index'] + 1, prefix, track['title']))
+
+    return '\n'.join(lines)
+
+
 def get_current_showindex(showlist, current_date):
 
     current_index = -1
@@ -215,6 +236,14 @@ def poll_loop(songfile_path, threadid_file, poll_interval=5):
 
         if ('playlistLink' in showlist[current_showindex] and 'spotify' in showlist[current_showindex]['playlistLink']):
             song_data = get_songdata()
+        elif is_zip_playlist(showlist[current_showindex]):
+            # The server unpacks the zip when the show goes on air, so the track
+            # list is worth posting once instead of an apology about spotify.
+            song_data = {}
+            current_songinfo = read_statefile(songfile_path)
+            if (current_songinfo != 'localset'):
+                write_stateinfo('localset', songfile_path)
+                post_slackmessage(make_tracklist_string(get_playlist()), slack_channel, thread_timestamp)
         else:
             song_data = {}
             current_songinfo = read_statefile(songfile_path)
