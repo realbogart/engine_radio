@@ -1,0 +1,10 @@
+node_modules/
+
+# OAuth token written by sheets.js on first authorisation
+token.json
+
+# Local zip sets and the directory they are unpacked into
+sets/
+zipcache/
+
+__pycache__/

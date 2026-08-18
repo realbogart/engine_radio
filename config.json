@@ -3,6 +3,11 @@
 	"httpserver_port" : 1337,
 	"websocket_port" : 1338,
 	"stream_ip" : "http://sweeptheleg.club:8000/stream",
+	"icecast_source_password" : "replaceme",
+	"icecast_admin_user" : "admin",
+	"icecast_admin_password" : "replaceme",
 	"password" : "replaceme",
+	"zip_root" : "sets",
+	"zip_work_dir" : "zipcache",
 	"default_background" : "https://raised3rdday.files.wordpress.com/2013/08/cobrakai.png"
 }

@@ -62,6 +62,48 @@
 				});
 			}
 
+			function listPlaylist(playlist)
+			{
+				$('#zipPlaylist').html('');
+
+				if( !playlist.tracks || playlist.tracks.length == 0 )
+				{
+					$('#zipPlaylist').append( $("<p />", { text: 'No tracks loaded' }) );
+					return;
+				}
+
+				$('#zipPlaylist').append( $("<p />", { text: playlist.name + ' - ' + (playlist.playlist || 'no m3u, sorted by name') }) );
+
+				$.each(playlist.tracks, function(i, track) {
+					var label = (track.index + 1) + '. ' + (track.artist ? track.artist + ' - ' : '') + track.title;
+					$('#zipPlaylist').append( $("<p />", { text: label }) );
+				});
+
+				$.each(playlist.missing || [], function(i, uri) {
+					$('#zipPlaylist').append( $("<p />", { text: 'Missing from zip: ' + uri }) );
+				});
+			}
+
+			$('#loadZip').click(function() {
+				var zipPath = $('#zipPath').val();
+				$('#info').html("Loading " + zipPath + "...");
+
+				$.ajax({
+					type: 'GET',
+					url: '/loadZip',
+					data: { path: zipPath },
+					dataType: 'json',
+					error: function(request) {
+						var failed = request.responseJSON;
+						$('#info').html("Could not load zip: " + (failed && failed.error ? failed.error : request.statusText));
+					},
+					success: function(data) {
+						$('#info').html("Loaded " + data.tracks.length + " tracks");
+						listPlaylist(data);
+					}
+				});
+			});
+
 			$('#getSchedules').click(function() {
 				$.ajax({
 					type: 'GET',
@@ -84,6 +126,13 @@
 		<input id="getSchedules" type="submit" value="Load schedules from sheet"/>
 
 		<div id="sheetSchedule"></div>
+
+		<hr>
+		<label for="zipPath">Local set (path to a .zip with mp3s + m3u, relative to the configured zip root):</label><br>
+		<input id="zipPath" type="text" size="80" placeholder="wild_russian_hour.zip"/>
+		<input id="loadZip" type="submit" value="Load zip"/>
+		<div id="zipPlaylist"></div>
+
 		<div id="info"></div>
 	</body>
 </html>

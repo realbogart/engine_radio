@@ -24,13 +24,20 @@ body
 	position: absolute;
 }
 
+/* These offsets used to be unitless, which browsers drop, so the panel fell
+   back to its static position instead of the bottom right corner. */
 #nowPlaying
 {
-	width: 300;
-	height: 380;
-	bottom: 10;
-	right: 10;
+	width: 300px;
+	height: 380px;
+	bottom: 10px;
+	right: 10px;
 	position: absolute;
+	/* The box is sized for the spotify iframe, so a bare track label would
+	   otherwise float 380px off the bottom of the screen. */
+	display: flex;
+	align-items: flex-end;
+	justify-content: flex-end;
 }
 
 .fireworks
@@ -61,4 +68,14 @@ p
 .showActive
 {
 	color: #FF0000;
+}
+
+/* Show artwork is arbitrary, so the label carries its own backing to stay
+   readable over a busy background. */
+.nowPlayingLocal
+{
+	color: #FFFFFF;
+	background-color: rgba(0, 0, 0, 0.65);
+	padding: 0px 4px;
+	display: inline-block;
 }

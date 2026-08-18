@@ -50,14 +50,45 @@
 					}
 				});
 			};
-			commands["setMetaData"] = function( msgJson ){ 
+			var playlistTracks = [];
+
+			function formatDuration( seconds ) {
+				if( seconds == null )
+				{
+					return '';
+				}
+
+				var minutes = Math.floor( seconds / 60 );
+				var rest = seconds % 60;
+				return ' (' + minutes + ':' + ( rest < 10 ? '0' : '' ) + rest + ')';
+			}
+
+			function trackLabel( track ) {
+				return ( track.artist ? track.artist + ' - ' : '' ) + track.title + formatDuration( track.duration );
+			}
+
+			// The track list is kept in memory only, so 'local' metadata can be
+			// resolved to a name. Nothing but the current track is shown.
+			commands["setPlaylist"] = function( msgJson ){
+				var playlistJson = JSON.parse( msgJson.data );
+				playlistTracks = playlistJson.tracks || [];
+			};
+			commands["setMetaData"] = function( msgJson ){
 				metaDataJson = JSON.parse( msgJson.data );
-				
+
 				jQuery('#nowPlaying').html('');
-				
+
 				if( metaDataJson.type == 'spotify' )
 				{
 					jQuery('#nowPlaying').append( '<iframe src="https://open.spotify.com/embed/track/'+metaDataJson.id+'" width="300" height="380" frameborder="0" allowtransparency="true"></iframe>' );
+				}
+				else if( metaDataJson.type == 'local' )
+				{
+					var index = parseInt( metaDataJson.id );
+					var track = playlistTracks[index];
+					var label = track ? trackLabel(track) : ( metaDataJson.title || '' );
+
+					jQuery('#nowPlaying').append( '<p class="nowPlayingLocal">' + label + '</p>' );
 				}
 			};
 			var currentFirework = 0;
@@ -131,7 +162,7 @@
 		
 		<div id="schedule">
 		</div>
-		
+
 		<div id="nowPlaying">
 		</div>
 	</body>
